@@ -23,17 +23,36 @@ To seed an admin, set both `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` before d
 
 Stop with `docker compose down`. Data remains in the PostgreSQL volume. Only use `docker compose down -v` for an intentional destructive reset.
 
-### Configure real AI
+### Configure real AI (ordered provider failover)
 
-A working demo does not depend on an external provider: every ball has an immediate factual template; known match questions have deterministic answers and local abuse filtering protects chat. For **actual LLM commentary selection, semantic intent classification and model moderation**, set a valid OpenAI-compatible provider in `.env`, e.g.
+Edit the root `.env` file. Create independent API keys from the providers you plan to use:
 
-| Provider | LLM_BASE_URL | LLM_MODEL |
-|---|---|---|
-| Groq | https://api.groq.com/openai/v1 | llama-3.3-70b-versatile |
-| Gemini (OpenAI compatibility) | https://generativelanguage.googleapis.com/v1beta/openai | gemini-2.5-flash-lite |
-| OpenRouter | https://openrouter.ai/api/v1 | choose an available model from your account |
+```dotenv
+LLM_PROVIDERS=groq,gemini,openrouter
+GROQ_API_KEY=your_groq_key
+GROQ_MODEL=llama-3.3-70b-versatile
+GEMINI_API_KEY=your_gemini_key
+GEMINI_MODEL=gemini-3.1-flash-lite
+OPENROUTER_API_KEY=your_openrouter_key
+OPENROUTER_MODEL=openrouter/free
+LLM_TIMEOUT_MS=3500
+LLM_TOTAL_TIMEOUT_MS=9000
+LLM_COOLDOWN_MS=30000
+```
 
-Model availability and account quotas can change. Set `LLM_API_KEY` to your provider key privately, never in source or the frontend. Recreate backend after changing env: `docker compose up -d --force-recreate backend`. At 2.5 seconds per ball, API usage may be substantial. Model downtime does not prevent match updates; configured moderation fails closed (422) if the provider is unavailable or gives an ambiguous decision. Local-only moderation is a limited demonstration, not a production safety guarantee.
+API key portals: [Groq](https://console.groq.com/keys), [Gemini](https://aistudio.google.com/apikey), [OpenRouter](https://openrouter.ai/settings/keys).
+Model IDs are examples; select models available for your account. Free quotas, availability and billing conditions vary. Blank keys are skipped. Change the comma-separated order to choose the primary. The OpenAI-compatible base URLs are supplied in .env.example and may be overridden.
+
+```powershell
+docker compose up -d --build --force-recreate backend frontend
+docker compose logs -f backend
+```
+
+The startup log shows the configured provider order, not your keys. Rate limits, HTTP failures, timeouts and invalid or empty model responses advance to the next provider. Failed endpoints cool down temporarily. A valid BLOCK moderation result is final: the system must never shop for a more permissive model. At most one valid result is used, and requests stop when the total budget expires. If all configured providers fail, commentary remains factual, known Q&A remains deterministic, unsupported Q&A refuses, and chat fails closed. With no configured provider, chat uses limited local-filter demo mode. Real external credentials and model quality must be tested in your own account.
+
+The previous LLM_API_KEY / LLM_BASE_URL / LLM_MODEL settings still work when no named provider has a key. To include that custom endpoint as an additional last fallback, append `,custom` to LLM_PROVIDERS. When running Spring Boot directly instead of Compose, export the same settings as environment variables; Java does not automatically read a Compose .env file.
+
+See [docs/AI_FALLBACKS.md](docs/AI_FALLBACKS.md) for configuration, behavior and verification.
 
 ### Two-instance WebSocket mode (G1)
 
