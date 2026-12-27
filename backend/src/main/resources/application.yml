@@ -1,0 +1,30 @@
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: never
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/krikbuzz}
+    username: ${DB_USER:krikbuzz}
+    password: ${DB_PASSWORD:krikbuzz}
+    hikari:
+      maximum-pool-size: 12
+  flyway:
+    enabled: true
+  data:
+    redis:
+      url: ${REDIS_URL:redis://localhost:6379}
+  jackson:
+    default-property-inclusion: non_null
+app:
+  jwt-secret: ${JWT_SECRET:}
+  admin-email: ${ADMIN_EMAIL:}
+  admin-password: ${ADMIN_PASSWORD:}
+  simulator: ${SIMULATOR_ENABLED:true}
+  ball-interval: ${BALL_INTERVAL_MS:2500}
+  redis: ${REDIS_ENABLED:false}
+  allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8080,http://localhost:3000}
+  ai:
+    key: ${LLM_API_KEY:}
+    url: ${LLM_BASE_URL:https://api.groq.com/openai/v1}
+    model: ${LLM_MODEL:llama-3.3-70b-versatile}

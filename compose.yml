@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: krikbuzz
+      POSTGRES_USER: krikbuzz
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-local-db-password}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U krikbuzz"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+  backend:
+    build: ./backend
+    environment: &backend-env
+      DATABASE_URL: jdbc:postgresql://postgres:5432/krikbuzz
+      DB_USER: krikbuzz
+      DB_PASSWORD: ${DB_PASSWORD:-local-db-password}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.groq.com/openai/v1}
+      LLM_MODEL: ${LLM_MODEL:-llama-3.3-70b-versatile}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      BALL_INTERVAL_MS: ${BALL_INTERVAL_MS:-2500}
+      SIMULATOR_ENABLED: "true"
+      REDIS_ENABLED: "false"
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","wget","-q","-O","/dev/null","http://localhost:8080/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    restart: unless-stopped
+  frontend:
+    build: ./frontend
+    ports: ["3000:80"]
+    depends_on:
+      backend: {condition: service_healthy}
+    restart: unless-stopped
+volumes:
+  pgdata:
