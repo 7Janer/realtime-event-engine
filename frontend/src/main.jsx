@@ -28,7 +28,7 @@ function Scoreboard({score,balls,connection,latest,notify,toggleNotify}){
     <div className="score-top"><div className="score-meta"><span className="live-dot"/><span>{isLive?'LIVE NOW':'CACHED SCORE'}</span><span className="score-separator"/><span>Match {score.cycle} · {score.maxOvers}-over demo</span></div><button className="icon-btn light" aria-label={notify?'Turn wicket alerts off':'Turn wicket alerts on'} onClick={toggleNotify}>{notify?<Bell size={19}/>:<BellOff size={19}/>}</button></div>
     <div className="match-heading">City League <span>•</span> Match centre</div>
     <div className="score-grid">
-      <div className="score-team active-team"><TeamMark team={activeTeam}/><div><span className="team-name">{activeTeam}</span><div className="score-big">{score.runs}<span>/{score.wickets}</span></div><div className="muted-light">{score.overs} / {score.maxOvers} overs</div></div></div>
+      <div className="score-team active-team"><TeamMark team={activeTeam}/><div><span className="team-name">{activeTeam}</span><div className="score-big tabular-nums">{score.runs}<span>/{score.wickets}</span></div><div className="muted-light">{score.overs} / {score.maxOvers} overs</div></div></div>
       <div className="score-vs">VS</div>
       <div className="score-team other-team"><TeamMark team={other}/><div><span className="team-name">{other}</span><div className="other-score">{score.innings===2?`${score.firstInningsRuns}`:'Yet to bat'}</div><div className="muted-light">{score.innings===2?'First innings':'Bowling'}</div></div></div>
     </div>
@@ -53,7 +53,7 @@ function Feed({balls,score,expanded=false}){
   const ordered=[...current].reverse().slice(0,expanded?100:12)
   if(!ordered.length)return <Empty icon={Radio}>Waiting for the first delivery.</Empty>
   return <div className="feed-list" role="log" aria-label="Ball-by-ball commentary">{ordered.map(b=><article className={'delivery '+(b.wicket?'delivery-wicket':b.runs>=4?'delivery-boundary':'')} key={b.seq}>
-    <div className="delivery-over">{b.over}.{b.ball}<small>#{b.seq}</small></div><Ball ball={b}/><div className="delivery-text"><div><span className="delivery-players">{b.bowler} to {b.batter}</span>{b.wicket&&<span className="event-label red">WICKET</span>}{!b.wicket&&b.runs>=4&&<span className="event-label green">{b.runs===6?'SIX':'FOUR'}</span>}</div><p>{b.commentary}</p></div>
+    <div className="delivery-over">{b.over}.{b.ball}<small>#{b.seq}</small></div><Ball ball={b}/><div className="delivery-text min-w-0"><div><span className="delivery-players">{b.bowler} to {b.batter}</span>{b.wicket&&<span className="event-label red">WICKET</span>}{!b.wicket&&b.runs>=4&&<span className="event-label green">{b.runs===6?'SIX':'FOUR'}</span>}</div><p>{b.commentary}</p></div>
     <div className="delivery-score">{b.score.runs}/{b.score.wickets}<small>{time(b.timestamp)}</small></div></article>)}</div>
 }
 function Predictions({score,auth,askLogin,revision,onSuccess}){
@@ -85,7 +85,7 @@ function Predictions({score,auth,askLogin,revision,onSuccess}){
   </Panel>
 }
 function Leaderboard({board,auth}){return <Panel title="Fan leaderboard" icon={Trophy} action={<span className="pill soft">LIVE</span>}>
-  {board.length?<div className="leader-list">{board.slice(0,10).map((u,i)=><div className={'leader-row '+(u.userId===auth?.user.id?'me':'')} key={u.userId}><span className={'rank rank-'+i}>{String(u.rank).padStart(2,'0')}</span><span className="avatar">{initials(u.name)}</span><div className="leader-name"><strong>{u.name}{u.userId===auth?.user.id?' (you)':''}</strong><small>{u.correct} correct · {u.predictions} scored</small></div><b>{u.points}<small> pts</small></b></div>)}</div>:<Empty icon={Trophy}>No predictions yet. Be the first to climb the leaderboard!</Empty>}
+  {board.length?<div className="leader-list">{board.slice(0,10).map((u,i)=><div className={'leader-row '+(u.userId===auth?.user.id?'me':'')} key={u.userId}><span className={'rank rank-'+i}>{String(u.rank).padStart(2,'0')}</span><span className="avatar">{initials(u.name)}</span><div className="leader-name min-w-0"><strong>{u.name}{u.userId===auth?.user.id?' (you)':''}</strong><small>{u.correct} correct · {u.predictions} scored</small></div><b>{u.points}<small> pts</small></b></div>)}</div>:<Empty icon={Trophy}>No predictions yet. Be the first to climb the leaderboard!</Empty>}
 </Panel>}
 function Ask({auth,askLogin}){
  const [question,setQuestion]=useState(''),[answer,setAnswer]=useState(''),[query,setQuery]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('')
@@ -137,21 +137,23 @@ function App(){
  return <>
    <a className="skip-link" href="#main">Skip to match</a>
    <header className="topbar"><div className="nav-inner"><Logo/><div className="nav-center"><span className="nav-active"><Radio size={16}/> Live matches</span><span className="nav-divider"/> <span>City League</span></div><div className="nav-actions"><span className={'connection '+connection}><span/>{statusText}</span>{auth?<><span className="profile-name"><span className="avatar profile-avatar">{initials(auth.user.name)}</span>{auth.user.name}</span><button className="icon-btn" aria-label="Sign out" title="Sign out" onClick={()=>updateAuth(null)}><LogOut size={19}/></button></>:<button className="nav-signin" onClick={signIn}><LogIn size={17}/> Sign in</button>}</div></div></header>
-   <main id="main" className="page"><div className="breadcrumb"><span>Cricket</span><ChevronRight size={14}/><span>City League</span><ChevronRight size={14}/><strong>Live match</strong></div>
+   <main id="main" className="page w-full"><div className="breadcrumb"><span>Cricket</span><ChevronRight size={14}/><span>City League</span><ChevronRight size={14}/><strong>Live match</strong></div>
    <div className="page-title"><div><div className="title-tag"><span className="live-small"/> ALWAYS LIVE DEMO</div><h1>Match centre<span>.</span></h1><p>Your front-row seat to every delivery.</p></div><div className="fixture"><TeamMark team={teams[0]} size="small"/><span>BLR</span><small>v</small><TeamMark team={teams[1]} size="small"/><span>MUM</span></div></div>
    {connection!=='live'&&<div className="connection-banner" role="status"><WifiOff size={18}/><span>{connection==='offline'?'You are offline. Showing your last saved scorecard.':live.error||'Connecting to the live feed. Missed balls will be replayed automatically.'}</span></div>}
    <Scoreboard score={score} balls={balls} connection={connection} latest={latest} notify={notify} toggleNotify={toggleNotify}/>
-   <div className="tabs" role="tablist" aria-label="Match information">{['Overview','Scorecard','Commentary','Fan zone'].map(t=><button role="tab" aria-selected={tab===t} onClick={()=>setTab(t)} key={t} className={tab===t?'tab active':'tab'}>{t}</button>)}{auth?.user.role==='ADMIN'&&<button className="admin-button" onClick={simulate} disabled={adminBusy}>Simulate ball</button>}</div>
+   <div className="tabs" role="tablist" aria-label="Match information">{['Overview','Scorecard','Commentary','Predictions','Fan zone','Ask the match'].map(t=><button role="tab" aria-selected={tab===t} onClick={()=>setTab(t)} key={t} className={tab===t?'tab active':'tab'}>{t}</button>)}{auth?.user.role==='ADMIN'&&<button className="admin-button" onClick={simulate} disabled={adminBusy}>Simulate ball</button>}</div>
    <div className="content-grid">
     <div className="main-column">
       {(tab==='Overview'||tab==='Scorecard')&&<Panel title="Batting scorecard" icon={Activity} action={<span className="pill soft">INNINGS {score?.innings||1}</span>}><Scorecard score={score}/></Panel>}
       {(tab==='Overview'||tab==='Commentary')&&<Panel title="Ball-by-ball" icon={Radio} action={<span className="pill open"><span/> LIVE FEED</span>}><Feed balls={balls} score={score} expanded={tab==='Commentary'}/>{tab==='Overview'&&balls.length>12&&<button className="view-all" onClick={()=>setTab('Commentary')}>View full commentary <ChevronRight size={16}/></button>}</Panel>}
+      {tab==='Predictions'&&<><Predictions score={score} auth={auth} askLogin={signIn} revision={live.revision} onSuccess={live.refreshBoard}/><Leaderboard board={board} auth={auth}/></>}
+      {tab==='Ask the match'&&<Ask auth={auth} askLogin={signIn}/>}
       {tab==='Fan zone'&&<Chat auth={auth} messages={messages} addChat={live.addChat} askLogin={signIn}/>}
       {highlights.length>0&&(tab==='Overview'||tab==='Scorecard')&&<Panel title="Latest innings highlights" icon={Sparkles}><div className="panel-body summary-list">{highlights.map((h,i)=><div key={h}><span>{i+1}</span>{h}</div>)}</div></Panel>}
       {tab==='Overview'&&<Ask auth={auth} askLogin={signIn}/>}
       {tab==='Scorecard'&&<Ask auth={auth} askLogin={signIn}/>}
     </div>
-    <aside className="side-column"><Predictions score={score} auth={auth} askLogin={signIn} revision={live.revision} onSuccess={live.refreshBoard}/><Leaderboard board={board} auth={auth}/>{tab!=='Fan zone'&&<Chat auth={auth} messages={messages} addChat={live.addChat} askLogin={signIn}/>} {tab==='Fan zone'&&<Ask auth={auth} askLogin={signIn}/>}</aside>
+    <aside className="side-column">{tab!=='Predictions'&&<><Predictions score={score} auth={auth} askLogin={signIn} revision={live.revision} onSuccess={live.refreshBoard}/><Leaderboard board={board} auth={auth}/></>}{tab!=='Fan zone'&&<Chat auth={auth} messages={messages} addChat={live.addChat} askLogin={signIn}/>} {tab==='Fan zone'&&<Ask auth={auth} askLogin={signIn}/>}</aside>
    </div>
    <footer className="footer"><Logo/><span>Simulated cricket · Real-time score updates · Grounded AI insights</span><span><ShieldCheck size={14}/> Demo match data</span></footer>
    </main>

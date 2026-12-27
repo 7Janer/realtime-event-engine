@@ -50,6 +50,7 @@ Chat: `{"text":"Go Blazers!"}`. Ask: `{"question":"Who is the top scorer?"}`. Si
 Wide/no-ball: `extra` = wide/no-ball, `legal=false`, `extras=1`, legal-ball number does not advance. `runs` includes extras. Only `type:ball` events advance replay cursor. `seq` on commentary or innings_summary refers to an existing delivery.
 
 Other WebSocket events:
+- `{"type":"ready","seq":25}` — replay phase finished; live drain follows.
 - `{"type":"commentary","seq":25,"commentary":"..."}` — asynchronous factual wording update.
 - `{"type":"leaderboard","leaderboard":[...]}`
 - `{"type":"chat","message":{"id":"…","name":"…","text":"…","timestamp":1760000000000}}`

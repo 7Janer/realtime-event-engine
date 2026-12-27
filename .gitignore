@@ -6,3 +6,5 @@ dist/
 .vscode/
 *.log
 .DS_Store
+
+.attach_pid*

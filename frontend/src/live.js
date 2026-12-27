@@ -28,7 +28,7 @@ export function useLive(){
     cursor.current=ball.seq;currentScore.current=ball.score
     feed.current=mergeBalls(feed.current,[ball]);setBalls(feed.current);setScore(ball.score);setLatest(ball)
     if(ball.highlights)setHighlights(ball.highlights)
-    if(notify&&notificationRef.current&&ball.wicket&&typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification('Wicket · Krikbuzz Live',{body:ball.commentary,icon:'/icon.svg'})
+    if(notify&&Date.now()-ball.timestamp<10000&&notificationRef.current&&ball.wicket&&typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification('Wicket · Krikbuzz Live',{body:ball.commentary,icon:'/icon.svg'})
     saveLocal('krikbuzz-score-v1',{score:ball.score,seq:ball.seq,balls:feed.current})
   }
   const refreshBoard=()=>request(path('/leaderboard')).then(d=>setBoard(d.leaderboard)).catch(()=>{})
@@ -64,10 +64,11 @@ export function useLive(){
         if(!active)return
         // Server may be deliberately reset; discard stale local history in that case.
         if(cursor.current>match.seq){cursor.current=0;feed.current=[]}
-        const since=Math.max(0,match.seq-70)
+        const resume=cursor.current>0&&cursor.current<=match.seq
+        const since=resume?cursor.current:Math.max(0,match.seq-70)
         const history=await request(path(`/balls?since=${since}`))
         if(!active)return
-        feed.current=mergeBalls([],history.balls);setBalls(feed.current)
+        feed.current=mergeBalls(resume?feed.current:[],history.balls);setBalls(feed.current)
         const last=feed.current.at(-1);cursor.current=last?.seq??match.seq;currentScore.current=last?.score??match.score
         setScore(currentScore.current);setLatest(last||null)
         const summary=[...feed.current].reverse().find(b=>b.highlights);if(summary)setHighlights(summary.highlights)

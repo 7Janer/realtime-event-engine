@@ -9,8 +9,8 @@ The demo simulates fictional Bengaluru Blazers and Mumbai Mavericks matches, fiv
 Requirements: Docker Desktop with Compose v2 and an internet connection for the initial build.
 
 ```powershell
-Copy-Item .env.example .env
-# Edit .env before running. Use your own random 32+ byte JWT_SECRET.
+powershell -ExecutionPolicy Bypass -File scripts/setup.ps1
+# Edit .env to add provider credentials and optional admin credentials.
 notepad .env
 docker compose up --build -d
 docker compose ps
