@@ -8,3 +8,7 @@ dist/
 .DS_Store
 
 .attach_pid*
+
+.env
+.env.*
+!.env.example
