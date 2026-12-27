@@ -1,6 +1,6 @@
 # Krikbuzz Live
 
-**A mobile-first, always-live cricket match centre.** Spring Boot + React, PostgreSQL, native WebSockets, JWT, an OpenAI-compatible LLM adapter, and optional Redis Pub/Sub.
+**A mobile-first, always-live cricket match centre.** Spring Boot + React + Tailwind CSS, PostgreSQL, native WebSockets, JWT, an OpenAI-compatible LLM adapter, and optional Redis Pub/Sub.
 
 The demo simulates fictional Bengaluru Blazers and Mumbai Mavericks matches, five overs per innings, a ball every 2.5 seconds, forever. It is intentionally a short-format simulation rather than a real-world cricket data integration. The match ID remains `demo`; its sequence number never resets, including across match cycles, innings and service restarts.
 
